@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K-컬처 AR 카드 100</title>
+  <link rel="stylesheet" href="css/card.css">
+  <style>
+    body { margin: 0; background: #f4efe2; font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #1d1d1f; }
+    header { padding: 22px 20px 8px; max-width: 1200px; margin: 0 auto; }
+    h1 { margin: 0; font-size: 26px; }
+    header p { margin: 6px 0 0; color: #555; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; max-width: 1200px; margin: 0 auto; align-items: center; }
+    .chip { border: 0; padding: 8px 14px; border-radius: 99px; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .chip.on { background: #1d1d1f; color: #fff; }
+    .bar a { margin-left: auto; padding: 8px 14px; border-radius: 10px; background: #2f6fb5; color: #fff; text-decoration: none; font-weight: 700; }
+    .bar a + a { margin-left: 0; background: #555; }
+    .stat { width: 100%; font-size: 14px; color: #555; }
+    .grid { display: flex; flex-wrap: wrap; gap: 16px; padding: 10px 20px 40px; max-width: 1200px; margin: 0 auto; justify-content: center; }
+    .grid a { text-decoration: none; color: inherit; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: transform .15s; position: relative; }
+    .grid a:hover { transform: translateY(-4px); }
+    .grid .noimg::after {
+      content: '임시 그림'; position: absolute; top: 9mm; right: 3mm; background: rgba(0,0,0,.6); color: #fff;
+      font-size: 11px; padding: 2px 6px; border-radius: 6px;
+    }
+    .grid .warn::before {
+      content: '권리 확인'; position: absolute; top: 9mm; left: 3mm; z-index: 1; background: #b3261e; color: #fff;
+      font-size: 11px; padding: 2px 6px; border-radius: 6px;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="config.js"></script>
+  <script src="data/cards.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/cardface.js"></script>
+</head>
+<body>
+  <header>
+    <h1>K-컬처 AR 카드 100</h1>
+    <p>카드를 누르면 AR 화면이 열립니다. 인쇄한 카드에서는 QR을 찍으면 같은 화면이 열립니다.</p>
+  </header>
+  <div class="bar" id="bar">
+    <div class="stat" id="stat"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <script>
+    const bar = document.getElementById('bar');
+    const grid = document.getElementById('grid');
+    let filter = 'all';
+    const chips = [['all', '전체 100']].concat(Object.entries(CATEGORIES).map(([k, v]) => [k, `${v.ko} ${CARDS.filter((c) => c.cat === k).length}`]));
+    chips.forEach(([k, label]) => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (k === filter ? ' on' : '');
+      b.textContent = label;
+      b.onclick = () => { filter = k; document.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b)); draw(); };
+      bar.appendChild(b);
+    });
+    bar.insertAdjacentHTML('beforeend', '<a href="print.html">🖨️ 인쇄용 시트</a>');
+
+    let images = [];
+    async function load() {
+      images = await Promise.all(CARDS.map((c) => ARC.loadCardImage(c, 512)));
+      const real = images.filter((i) => !i.placeholder).length;
+      const notes = CARDS.filter((c) => c.note).length;
+      document.getElementById('stat').textContent =
+        `카드 ${CARDS.length}장 · 카드를 누르면 AR 화면이 열립니다`;
+      draw();
+    }
+    function draw() {
+      grid.innerHTML = CARDS.map((c, i) => (filter === 'all' || c.cat === filter)
+        ? `<a href="ar.html?id=${c.id}" class="${images[i].placeholder ? 'noimg' : ''} ${c.note ? 'warn' : ''}" title="${CardFace.esc(c.note)}">${CardFace.front(c, images[i].url)}</a>`
+        : '').join('');
+    }
+    load();
+  </script>
+</body>
+</html>

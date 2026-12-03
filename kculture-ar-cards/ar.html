@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>K-컬처 AR 카드</title>
+  <link rel="stylesheet" href="css/ar.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "mindar-image": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js",
+      "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+    }
+  }
+  </script>
+  <script src="config.js"></script>
+  <script src="data/cards.js"></script>
+  <script src="js/common.js"></script>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <section id="intro" class="screen">
+    <div class="intro-card">
+      <div class="badge" id="introCat"></div>
+      <img id="introImg" alt="">
+      <h1 id="introName"></h1>
+      <p class="en" id="introEn"></p>
+      <p class="desc" id="introDesc"></p>
+      <button class="primary" id="btnAR">📷 AR 시작하기</button>
+      <button class="ghost" id="btnPreview">카메라 없이 3D로 보기</button>
+      <p class="tip">AR 시작을 누른 뒤, 카메라로 <b>카드 앞면 그림</b>을 비춰 주세요.</p>
+    </div>
+  </section>
+
+  <div id="hud" hidden>
+    <div class="top">
+      <button class="round" id="btnBack" aria-label="처음으로">←</button>
+      <span class="status" id="status"></span>
+      <button class="round" id="btnLang" aria-label="언어 바꾸기">EN</button>
+    </div>
+    <div class="hint" id="hint">카드 그림을 화면 가운데에 맞춰 주세요</div>
+    <div class="panel">
+      <div class="panel-title">
+        <img class="thumb" id="hudThumb" alt="">
+        <div>
+          <strong id="hudName"></strong>
+          <small id="hudSub"></small>
+        </div>
+        <button class="round speak" id="btnSpeak" aria-label="소리로 듣기">🔊</button>
+      </div>
+      <p id="hudDesc"></p>
+    </div>
+  </div>
+
+  <script type="module" src="js/ar.js"></script>
+</body>
+</html>
